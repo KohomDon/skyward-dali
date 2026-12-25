@@ -1,0 +1,11 @@
+# dali's OTG: the watcher registers the MTU3 offload provider and swaps
+# the USB port between host mode (a drive) and the gadget (a PC).
+
+service skyward-otg /system/bin/sh /skyward/dali-otg.sh
+    user root
+    group root
+    seclabel u:r:recovery:s0
+    disabled
+
+on boot
+    start skyward-otg

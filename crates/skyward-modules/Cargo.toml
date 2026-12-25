@@ -1,0 +1,16 @@
+[package]
+name = "skyward-modules"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+libc = { workspace = true }
+skyward-sys = { path = "../skyward-sys" }
+
+[dev-dependencies]
+tempfile = "3.27.0"

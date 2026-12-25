@@ -1,0 +1,16 @@
+# MT6653 shares its on-chip RF calibration with the Bluetooth UART driver.
+service skyward-wifi-uart /vendor/bin/uart_launcher -f 1 -p /dev/ttyS3
+    user bluetooth
+    group system
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64
+    seclabel u:r:recovery:s0
+    disabled
+    oneshot
+
+service skyward-wifi-cal /vendor/bin/wlan_assistant
+    user wifi
+    group system gps inet
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64
+    seclabel u:r:recovery:s0
+    disabled
+    oneshot

@@ -1,0 +1,82 @@
+# REDMI K80 Ultra (dali), MediaTek Dimensity 9400+ (MT6991).
+#
+# This is the dali port that was validated on a real phone with Skyward 0.3.1
+# (skyward_repository = localhosts-A/skyward), carried forward to 0.6.1. All
+# device-specific fields are kept exactly as validated; only [stock] is
+# rewritten into 0.6.1's `partition` + `recovery` form.
+
+# The port's own update repository, so Skyward's own updater finds dali builds.
+skyward_repository = "KohomDon/skyward-dali"
+
+[device]
+codename = "dali"
+brand = "Redmi"
+model = "REDMI K80 Ultra"
+os_version_prop = "ro.mi.os.version.incremental"
+# The Dimensity has no Qualcomm emergency download mode to restart to.
+edl = false
+ab = true
+soc = { hans = "天玑 9400+", hant = "天璣 9400+", en = "MediaTek Dimensity 9400+" }
+
+[display]
+width = 1280
+height = 2772
+density = 520
+backlight = "/sys/class/leds/lcd-backlight"
+keep_panel_active = true
+
+[modules]
+load = ["p73"]
+sources = ["vendor_boot", "system_dlkm", "vendor_dlkm"]
+
+# The cs40l26 plays a sine effect the driver generates itself: this kernel
+# numbers the sine waveform 0x5a, not the standard 0x50, which it answers
+# with "Invalid argument" (as its own RAM waveforms it does not play, so
+# those are not the way). Strength rides on the FF_GAIN the driver takes.
+[haptics]
+sine = { input = "cs40l26_input", period_ms = 10, duration_ms = 80 }
+strength = { lightest = 0.25, strongest = 0.75 }
+
+# MT6991 needs conninfra / NVRAM / calibration beyond loading modules; the
+# dali-wlan.sh power script does that on every enable.
+[wlan]
+modules = ["rfkill", "bluetooth", "connadp", "connfem", "conninfra", "wmt_chrdev_wifi_connac3", "wlan_drv_gen4m_6991_6653", "btmtk_uart_unify"]
+power = "/skyward/dali-wlan.sh"
+interface = "wlan0"
+supplicant = "/vendor/bin/hw/wpa_supplicant"
+libraries = ["/system/lib64", "/vendor/lib64", "/vendor/lib64/hw", "/odm/lib64", "/mnt/system/system/lib64"]
+service = "android.hardware.wifi.supplicant.ISupplicant/default"
+probe = "http://connect.rom.miui.com/generate_204"
+
+[update]
+server = "https://update.miui.com/updates/miotaV3.php"
+# The recovery lives in vendor_boot, which is what Skyward's own updater
+# writes its newer build into.
+partition = "vendor_boot"
+
+[partitions]
+mounted = ["persist"]
+
+[backup]
+efs = ["nvram", "nvdata", "nvcfg"]
+
+[[owners]]
+paths = ["/dev/tee0", "/dev/teepriv0", "/dev/rpmb0", "/dev/ufs-bsg0"]
+user = "system"
+group = "system"
+mode = 0o660
+
+[[owners]]
+paths = ["/dev/p73"]
+user = "nfc"
+group = "nfc"
+mode = 0o660
+
+# dali has no standalone recovery partition: Skyward is built on vendor_boot.
+# The base now is the vendor_boot of the phone's own OS4.0.4.0 build, read
+# off its partition, and the hash is that whole image's.
+[stock]
+version = "OS4.0.4.0.XONCNXM"
+package = "https://cdnorg.d.miui.com/OS4.0.4.0.XONCNXM/dali-ota_full-OS4.0.4.0.XONCNXM-user-17.0-7b98223393.zip"
+partition = "vendor_boot"
+recovery = "ed92a725b54b2c7bddf764dd4964ee0dd2c6e381af99cd8df032d5028cbea9f9"
